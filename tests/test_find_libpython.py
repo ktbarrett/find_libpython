@@ -62,7 +62,10 @@ def test_get_proc_library():
 def test_candidate_paths_non_utf8_proc_maps(tmp_path):
     # A mapped file with a non-UTF-8 name appears in /proc/<pid>/maps.
     p = os.fsencode(tmp_path) + b"/unrelated_\xff"
-    with open(p, "wb") as f:
-        f.write(b"x" * 4096)
+    try:
+        with open(p, "wb") as f:
+            f.write(b"x" * 4096)
+    except OSError as exc:
+        pytest.skip(f"filesystem cannot create non-UTF-8 filenames: {exc}")
     with open(p, "rb") as f, mmap.mmap(f.fileno(), 0, access=mmap.ACCESS_READ):
         assert list(candidate_paths())
