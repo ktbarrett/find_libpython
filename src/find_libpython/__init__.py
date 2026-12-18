@@ -147,7 +147,7 @@ def _uniquified(func: Callable[P, Iterable[str]]) -> Callable[P, Iterable[str]]:
 def _get_proc_library() -> Iterable[str]:
     pid = os.getpid()
     path = f"/proc/{pid}/maps"
-    with open(path) as f:
+    with open(path, errors="surrogateescape") as f:
         lines = f.readlines()
 
     for line in lines:
@@ -303,8 +303,8 @@ def candidate_paths(suffix: str = _SHLIB_SUFFIX) -> Iterable[str]:
 
         try:
             yield from _get_proc_library()
-        except OSError:
-            _logger.debug("Unable to check /proc filesystem for libpython")
+        except Exception as e:
+            _logger.debug("Unable to check /proc filesystem for libpython: %s", e)
 
     for directory in lib_dirs:
         for basename in lib_basenames:
