@@ -118,7 +118,7 @@ jobs:
       matrix:
         msystem:
           - MSYS
-          - MINGW64
+          - CLANG64
           - UCRT64
     steps:
       - name: Install msys2
